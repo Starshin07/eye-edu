@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>안과검사실 교육자료</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:#0B0B0B;color:#fff;font:400 17px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+.pic{position:fixed;inset:0;background:url(cover.webp) right -9vw center/auto 128vh no-repeat}.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0B0B0B 12%,rgba(11,11,11,.82) 36%,rgba(11,11,11,0) 66%)}
+main{position:relative;min-height:100%;display:flex;align-items:center;padding:40px max(5vw,20px);max-width:1240px;margin:auto}.box{width:min(100%,440px)}
+h1{margin:0;font:700 clamp(38px,5.4vw,64px)/1.1 "IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.025em}
+p{margin:0}.lead{margin:16px 0 30px;color:#E4E4E4}label.t{display:block;font-weight:700;margin-bottom:8px}
+.pw{position:relative}.pw input{width:100%;height:58px;padding:0 84px 0 18px;border:0;border-radius:4px;background:#fff;color:#171717;font:inherit;font-size:18px}
+.pw button{position:absolute;right:7px;top:7px;height:44px;padding:0 14px;border:0;border-radius:3px;background:#EDEBE6;color:#171717;font:inherit;font-size:16px;cursor:pointer}
+.go{width:100%;height:58px;margin-top:12px;border:0;border-radius:4px;background:#A16207;color:#fff;font:inherit;font-weight:700;font-size:18px;cursor:pointer}.go:hover{background:#8A5406}.go:disabled{background:#4A4A4A;cursor:progress}
+.keep{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;cursor:pointer}.keep input{width:22px;height:22px;accent-color:#A16207;flex:none}
+#msg{min-height:1.6em;margin-top:6px;font-weight:700;color:#FFD9A0}.note{margin-top:18px;font-size:16px;color:#D0D0D0}.b2{min-height:46px;margin-top:14px;padding:0 18px;border:1px solid #fff;border-radius:4px;background:none;color:#fff;font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:760px){.pic{background:url(cover.webp) 62% -12vw/150vw auto no-repeat}.pic::after{background:linear-gradient(180deg,rgba(11,11,11,.1),#0B0B0B min(84vw,46vh))}main{align-items:flex-end;padding-bottom:44px}}
+</style></head><body><div class="pic" aria-hidden="true"></div>
+<main><div class="box"><h1>안과검사실<br>교육자료</h1><p class="lead" id="lead">직원용 페이지입니다.</p>
+<form id="f" hidden><label class="t" for="p">비밀번호</label><div class="pw"><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required><button type="button" id="see" aria-pressed="false">보기</button></div>
+<label class="keep"><input type="checkbox" id="k">내 기기이니 30일 동안 기억하기</label>
+<button class="go" id="go">들어가기</button><p id="msg" role="alert"></p></form>
+<button class="b2" id="re" type="button" hidden>다시 열기</button><div id="no" hidden><p><b>이 앱 안에서는 열리지 않습니다.</b> 주소를 복사해서 사파리나 크롬에 붙여 넣어 주세요.</p><button class="b2" id="cp" type="button">주소 복사</button></div>
+<p class="note" id="nt" hidden>비밀번호는 안과검사unit 담당자에게 문의하세요. 여러 사람이 쓰는 PC에서는 기억하기를 켜지 마세요.</p></div></main>
+<script src="lk.js"></script>
+<script>
+{const $=i=>document.getElementById(i),msg=t=>$('msg').textContent=t,lead=t=>$('lead').textContent=t;
+const base=location.pathname.replace(/[^/]*$/,''),ret=location.hash,inl=(/^#k=([\w-]{22})$/.exec(ret)||[])[1];let link=inl,mk=null;
+const open=()=>new Promise((y,n)=>{const r=indexedDB.open('edu-lock',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
+const db=async(m,f)=>{const d=await open();return new Promise((y,n)=>{const t=d.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>{d.close();y(q.result)};t.onerror=()=>n(t.error)})};
+const go=()=>location.replace(base+'home/index.html'+(ret.startsWith('#/')?ret:''));
+const ok='serviceWorker'in navigator&&window.isSecureContext&&crypto.subtle&&window.indexedDB&&'DecompressionStream'in window;
+const reg=async()=>{await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready};
+const start=async()=>{$('re').hidden=true;try{const s=await db('readonly',o=>o.get('key'));if(s&&s.exp>Date.now()&&!location.search){await reg();return go()}
+  const old=await db('readonly',o=>o.get('link'));if(!link)link=old;
+  if(!LK.okLink(link))return lead('직원용 페이지입니다. 담당자에게 받은 링크로 열어 주세요. 주소만 쳐서는 들어올 수 없습니다.');
+  const c=await LK.get();if(await LK.mark(link)!==c.l){if(old&&old!==link&&await LK.mark(old)===c.l)link=old;else return lead('지금은 쓰지 않는 링크입니다. 담당자에게 새 링크를 받아 주세요. 방금 받은 새 링크라면 1분 뒤에 다시 열어 주세요.')}
+  lead(location.search==='?n'?'비밀번호가 바뀌었습니다. 새 비밀번호를 넣어 주세요.':'직원용 페이지입니다. 비밀번호를 넣으면 열립니다.');$('f').hidden=$('nt').hidden=false;if(matchMedia('(pointer:fine)').matches)$('p').focus()}
+ catch(e){lead('열지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.');$('re').hidden=false}};
+if(!ok){lead('직원용 페이지입니다.');$('no').hidden=false}else start();
+$('re').onclick=start;
+$('cp').onclick=async()=>{const u=location.origin+base+(inl?'#k='+inl:'');try{await navigator.clipboard.writeText(u);$('cp').textContent='복사했습니다'}catch(e){prompt('주소를 복사하세요',u)}};
+$('see').onclick=()=>{const s=$('p').type==='password';$('p').type=s?'text':'password';$('see').textContent=s?'숨기기':'보기';$('see').setAttribute('aria-pressed',s);$('p').focus()};
+$('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;$('go').textContent='확인하는 중';msg('');
+ try{const c=await LK.get(),raw=await LK.raw(c,$('p').value,link);if(!raw){msg('비밀번호가 맞지 않습니다. 다시 넣어 주세요.');$('p').select();$('p').focus();return}
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+  await db('readwrite',o=>o.put({key,id:c.id,exp:Date.now()+($('k').checked?30*864e5:12*36e5)},'key'));await db('readwrite',o=>o.put(link,'link'));await reg();go();return}
+ catch(x){msg('열지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.')}
+ finally{$('go').disabled=false;$('go').textContent='들어가기'}}}
+</script></body></html>
